@@ -1,0 +1,88 @@
+<% layout ("/layouts/boilerplate") %>
+
+<body>
+
+    <div class="row ">
+        <div class="col-md-8 offset-md-3">
+
+            <% if (!listing) { %>
+            <h2 style="color:red">Listing not found.</h2>
+            <% return; %>
+            <% } %>
+
+            <h1><%= listing.title %></h1>
+
+        </div>
+        <div class="card col-md-6 mt-2 offset-md-3 listing-card">
+            <% let imageURL=listing.image?.url || listing.image
+                    || "https://images.unsplash.com/photo-1751019275852-fa5da27ef71b?q=80&w=685&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                    ; %>
+            <img class="card-img-top show-img" src="<%= imageURL %>" alt="Listing_image">
+            <div class="card-body">
+                <p class="card-text"> Owned By <%= listing.owner ? listing.owner.username : "Unknown Owner" %> </p>
+                <p class="card-text"> <%= listing.description %> </p>
+                <p class="card-text"> &#8360; <%= listing.price.toLocaleString("en-pk") %></p>
+                <p class="card-text"> <%= listing.location %> </p>
+                <p class="card-text"> <%= listing.country %> </p>
+
+            </div>
+        </div>
+    </div>
+    <% if (currUser && listing.owner.equals(currUser._id))  { %>
+    <div class="btns mb-3">
+        <a href="/listing/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 h-25"> EDIT </a>
+        <form method="POST" action="/listing/<%= listing._id%>?_method=DELETE">
+            <button class="btn btn-danger offset-4">Delete</button>
+        </form>
+
+    </div>
+    <% } %>
+    <br>
+
+    <div class="col-md-8 offset-md-3 mb-3">
+        <% if (currUser)  { %>
+        <hr>
+        <h4> Leave a Review </h4>
+        <form action="/listing/<%= listing._id %>/review" method="POST" novalidate class="needs-validation">
+            <div class="mt-2 mb-2">
+                <label for="title" class="form-label">Your Name</label>
+                <input id="title" type="text" name="review[title]" cols="30" rows="5" class="form-control">
+            </div>
+            <div class="mt-2 mb-2">
+                <label for="rating" class="form-label"> Rating</label>
+                <input id="rating" type="range" min="1" max="5" name="review[rating]" class="form-range">
+            </div>
+            <div class="mt-2 mb-2">
+                <label for="comment" class="form-label">Comment</label>
+                <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control"
+                    required></textarea>
+                <div class="invalid-feedback">Please add some comments for review</div>
+            </div>
+
+            <button class="btn btn-outline-success ">Submit</button>
+        </form>
+
+        <hr>
+        <p> <B>All Reviews</B></p>
+        <% } %>
+
+        <div class="row ">
+            <% for (review of listing.reviews) { %>
+            <div class="card col-5 ms-3 mb-3">
+                <div class="card-body">
+                    <h5 class="card-title"><%= review.title %></h5>
+                    <p class="card-text">
+                        <%= review.comment %>
+                    </p>
+                    <p class="card-text">
+                        <%= review.rating %> Stars
+                    </p>
+                </div>
+                <form class="mb-3" method="POST"
+                    action="/listing/<%= listing._id %>/review/<%= review._id %>?_method=DELETE">
+                    <button class="btn btn-outline-danger"> Delete</button>
+                </form>
+            </div>
+            <% } %>
+        </div>
+</body>
